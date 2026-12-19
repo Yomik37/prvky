@@ -19,6 +19,23 @@ h1,h2,h3,.k b{font-family:"Baloo 2",Nunito,sans-serif}
 [hidden]{display:none!important}
 .alk{--c:#f2a65a}.zem{--c:#f5d76e}.pre{--c:#e9a3a3}.nep{--c:#a9c4d9}.pol{--c:#b9d98c}.nek{--c:#8fd6b4}.hal{--c:#e6e68a}.vzp{--c:#b7a6e6}.lan{--c:#f0b8d8}.akt{--c:#e6a0c8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ptx{touch-action:auto;margin-top:4px}
+.ptx button{font-size:2.6cqi}
+.ptx button.lkd{filter:saturate(.35) brightness(.8)}
+.ptx button.lkd::after{content:"🔒";position:absolute;right:1px;bottom:1px;font-size:1.5cqi;line-height:1}
+.pc{text-align:left}
+.pc .top{display:flex;gap:14px;align-items:center;margin:2px 0 10px}
+.pc .top .dk{width:92px;flex:none}
+.pc h3{margin:0;font-size:22px;line-height:1.15}
+.pc .en{color:var(--mut);font-size:14px;margin-top:3px}
+.pc .fx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pc .fx span{background:var(--pan);border-radius:10px;padding:4px 9px;font-size:13px}
+.pc p{margin:0 0 11px;line-height:1.5}
+.pc p b{display:block;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--mut);margin-bottom:1px}
+.pc a{color:inherit;font-weight:800;text-decoration:underline;text-decoration-color:var(--acc2);text-decoration-thickness:2px;text-underline-offset:2px;cursor:pointer}
+.pc .lkn{font-size:13px;color:var(--mut)}
+.pnav{display:flex;gap:8px;margin-bottom:10px}
+.pnav button{background:var(--pan);border-radius:10px;padding:6px 12px;font-weight:800}
 </style>
 </head>
 <body>
@@ -35,6 +52,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 <div class="wrap">
 <header>
   <h1 class="logo"><span class="k nek" aria-hidden="true"><i>13</i><b>Al</b></span>Chemie</h1>
+  <button class="ib" id="bPt" aria-label="Prohlídka periodické tabulky"><svg viewBox="0 0 26 18" width="24" height="17" aria-hidden="true" fill="currentColor"><rect x="0" y="0" width="3" height="3" rx=".6"/><rect x="23" y="0" width="3" height="3" rx=".6"/><rect x="0" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="13.2" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="0" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="13.2" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="0" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="6.6" y="10.8" width="3" height="3" rx=".6" opacity="0.45"/><rect x="9.9" y="10.8" width="3" height="3" rx=".6" opacity="0.45"/><rect x="13.2" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="6.6" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="9.9" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="13.2" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="16.5" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/></svg></button>
   <button class="ib" id="bCol" aria-label="Sbírka">📖<small id="nCol">0</small></button>
   <button class="ib" id="bTop" aria-label="Žebříček">🏆</button>
   <button class="ib" id="bInfo" aria-label="O hře">☰</button>
@@ -207,6 +225,7 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px so
 <script src="data2.js"></script>
 <script src="logic.js"></script>
 <script src="kostky.js"></script>
+<script src="prohlidka.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

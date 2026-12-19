@@ -410,6 +410,39 @@ function paintDict(B) {
 }
 const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 
+
+// ---------- prohlídka periodické tabulky ----------
+let prSt = [];
+const num = (x, d) => (+x).toLocaleString("cs-CZ", { maximumFractionDigits: d });
+function prFacts(z) { const p = PROH[z], f = [];
+  f.push(p.m.includes(".") ? "hmotnost " + num(p.m, p.m.split(".")[0].length > 1 ? 2 : 3) : "hmotnost asi " + p.m);
+  if (p.st) f.push(p.st);
+  if (p.de !== "" && p.de != null) f.push(p.st === "plyn" ? num(p.de * 1000, 2) + " g/l" : num(p.de, p.de < 10 ? 2 : 1) + " g/cm³");
+  if (p.mp != null) f.push("tání " + num(p.mp, 0) + " °C");
+  if (p.bp != null) f.push("var " + num(p.bp, 0) + " °C");
+  return f.map(x => `<span>${esc(x.replace(/-(?=\d)/g, "−"))}</span>`).join(""); }
+const prLink = t => esc(t).replace(/\[([^|\]]+)\|(\d+)\]/g, (m, w, z) => `<a data-z="${z}">${w}</a>`);
+function paintPr() {
+  const B = $("shB"); if (!B) return;
+  if (!prSt.length) {
+    B.innerHTML = `<p class="who">Klepni na prvek a přečti si o něm. 🔒 = ve hře ho ještě nemáš.</p><div class="pt ptx">${ELEMS.map(e => { const [r, c] = pos(e.z);
+      return `<button class="${grpOf(e.z)}${isUnl(e.sym) ? "" : " lkd"}" data-z="${e.z}" style="grid-row:${r};grid-column:${c}" aria-label="${esc(e.name)}"><i>${e.z}</i>${e.sym}</button>`; }).join("")}
+      <span class="gap lan" style="grid-row:6">57–71</span><span class="gap akt" style="grid-row:7">89–103</span><span class="sp" style="grid-row:8"></span></div>`;
+  } else {
+    const z = prSt[prSt.length - 1], e = ELEMS[z - 1], p = PROH[z];
+    const nm = [p.en, p.l].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+    B.innerHTML = `<div class="pnav"><button data-b>← ${prSt.length > 1 ? "Zpět na " + esc(ELEMS[prSt[prSt.length - 2] - 1].name) : "Tabulka"}</button>${prSt.length > 1 ? `<button data-t>Tabulka</button>` : ""}</div>
+      <div class="pc"><div class="top">${tileHTML(z)}<div><h3>${z} · ${e.sym} · ${esc(e.name)}</h3><div class="en">${esc(nm)}</div><div class="en"><i>${esc(p.o || "")}</i></div></div></div>
+      <div class="fx">${prFacts(z)}<span>objev: ${esc(p.d)}</span></div>
+      ${p.p.map(([k, v]) => `<p><b>${esc(k)}</b>${prLink(v)}</p>`).join("")}
+      ${isUnl(e.sym) ? "" : `<p class="lkn">🔒 Ve hře tenhle prvek ještě nemáš. Odemkne ho Urychlovač.</p>`}</div>`;
+  }
+  B.scrollTop = 0;
+}
+$("bPt").onclick = () => { prSt = []; openOv(sheet("Prohlídka tabulky", "", ""), "pr"); paintPr();
+  $("shB").onclick = ev => { const a = ev.target.closest("[data-z]"); if (a) { prSt.push(+a.dataset.z); paintPr(); return; }
+    if (ev.target.closest("[data-b]")) { prSt.pop(); paintPr(); return; } if (ev.target.closest("[data-t]")) { prSt = []; paintPr(); } }; };
+
 // ---------- karta prvku ----------
 function openEl(z) { const e = ELEMS[z - 1];
   openDlg(`<div class="big">${tileHTML(z)}</div><h3>${esc(e.name)}</h3><p class="who">${z} · ${TIERN[TIER(z)]}</p><p>${esc(KOSTKA.desc(z))}</p><p><button class="btn" data-x>Zavřít</button></p>`, "el");

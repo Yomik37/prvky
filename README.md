@@ -21,3 +21,5 @@ Hraje se v prohlížeči: https://yomik37.github.io/Al-chemie/
 ## Licence slovníku
 
 Slovník (`slovnik.js`) vychází z českého slovníku Hunspell z LibreOffice (cs_CZ), který je pod licencí GNU GPL. Slovník je proto šířen pod stejnou licencí: https://www.gnu.org/licenses/gpl.html
+
+- `prohlidka.js` – texty a údaje pro Prohlídku periodické tabulky (číselné údaje z balíčku periodic-table, licence ISC).
