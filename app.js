@@ -8,14 +8,9 @@ const wait = ms => new Promise(r => setTimeout(r, MOTION ? ms : 0));
 const SUB = "₀₁₂₃₄₅₆₇₈₉", nice = f => String(f).replace(/\d/g, d => SUB[d]);
 const dateCz = t => t ? new Date(t).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" }) : "";
 // obrázky kostek (vzhled z Do-Mi-Oh-YEAH!): celá kostka na výšku, a čtverec na klávesnici
-const FULL = new Map(), FURL = new Map(), KURL = new Map();
-function fullCv(z) { let c = FULL.get(z); if (!c) { c = document.createElement("canvas"); c.width = 136; c.height = 272; const g = c.getContext("2d"); g.scale(2, 2); try { KOSTKA.paint(g, 68, 136, z); } catch (e) {} FULL.set(z, c); } return c; }
-const fullURL = z => { let u = FURL.get(z); if (!u) { u = fullCv(z).toDataURL(); FURL.set(z, u); } return u; };
-function keyURL(z) { let u = KURL.get(z); if (u) return u;
-  const c = document.createElement("canvas"); c.width = 136; c.height = 136; const g = c.getContext("2d");
-  g.drawImage(fullCv(z), 0, 0, 136, 136, 0, 0, 136, 136);
-  if (!KOSTKA.themed(z) && KOSTKA.pic(z)) { g.save(); g.scale(2, 2); g.translate(55, 54); g.scale(.62, .62); try { KOSTKA.picDraw(g, z); } catch (e) {} g.restore(); }
-  u = c.toDataURL(); KURL.set(z, u); return u; }
+// kostka prvku: pryskyřicová kostka v barvě skupiny, číslo, značka, obrázek a název (obrázky z Gemini)
+function tileHTML(z, cls) { const e = ELEMS[z - 1];
+  return `<span class="dk ${grpOf(z)}${e.sym.length > 1 ? " l" : ""}${cls ? " " + cls : ""}"><i>${z}</i><b>${e.sym}</b><img src="ic/${z}.webp" alt="" loading="lazy"><em>${esc(e.name)}</em></span>`; }
 const SHELF = { A: ["🧪", "Běžné"], B: ["💎", "Vzácnosti"], C: ["🫧", "Nereagující"], D: ["🔤", "Slova"], E: ["🔒", "Tajné"] };
 
 // ---------- stav ----------
@@ -132,7 +127,7 @@ function tapEl(s, from) {
 function paintEls() {
   for (const b of PT.querySelectorAll("button[data-s]")) b.classList.toggle("lk", !isUnl(b.dataset.s));
   const L = ELEMS.filter(e => isUnl(e.sym)); if (srt === "a") L.sort((a, b) => a.name.localeCompare(b.name, "cs"));
-  $("kb").innerHTML = L.map(e => `<button data-s="${e.sym}" aria-label="${esc(e.name)}"><img src="${keyURL(e.z)}" alt="${e.sym}"></button>`).join("");
+  $("kb").innerHTML = L.map(e => `<button data-s="${e.sym}" aria-label="${esc(e.name)}">${tileHTML(e.z, "s")}</button>`).join("");
   $("bSrt").textContent = srt === "a" ? "A–Z" : "1–118";
 }
 let srt = "n"; try { srt = localStorage.getItem("alchS") || "n"; } catch (e) {}
@@ -156,25 +151,16 @@ $("bAcc").onclick = async () => {
   const sp = $("spin"); let n = 0;
   if (MOTION) await new Promise(ok => { const t = setInterval(() => { const r = locked[Math.floor(Math.random() * locked.length)]; if (sp) { sp.textContent = r.sym; sp.style.color = getComputedStyle(PT.querySelector(`[data-s="${r.sym}"]`)).backgroundColor; } if (++n > 16) { clearInterval(t); ok(); } }, 70 + n * 6); });
   if (!$("spin")) { paintEls(); return; }
-  $("spin").style.height = "auto"; $("spin").innerHTML = `<div class="big"><img src="${fullURL(pick.z)}" alt="${pick.sym}"></div>`;
+  $("spin").style.height = "auto"; $("spin").innerHTML = `<div class="big">${tileHTML(pick.z)}</div>`;
   $("spin").firstChild.animate([{ transform: "scale(.3) rotate(-20deg)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 450, easing: "ease-out" });
   $("accR").innerHTML = `<p><b>Nový prvek: ${esc(pick.name)}!</b></p><p class="who">${TIERN[TIER(pick.z)]}</p><p>${esc(KOSTKA.desc(pick.z))}</p><p><button class="btn pri" data-x>Super</button></p>`;
-  animTile($("spin").firstChild, pick.z);
   paintEls();
 };
 
 // ---------- tác a kostky ----------
-const tile = s => { const e = BY_SYM[s]; return `<span class="dk"><img src="${fullURL(e.z)}" alt="${s}"></span>`; };
-// 9 kostek má krátkou animaci: přehraje se, když kostka dopadne na tác
-function animTile(k, z) {
-  if (!MOTION || !KOSTKA.anim.has(z)) return;
-  const c = document.createElement("canvas"); c.width = 136; c.height = 272; c.style.cssText = "position:absolute;inset:0"; k.appendChild(c);
-  const g = c.getContext("2d"), t0 = performance.now();
-  const f = now => { const t = (now - t0) / 1000; if (t > 2.6 || !c.isConnected) { c.remove(); return; } g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 68, 136); try { KOSTKA.paint(g, 68, 136, z, t); } catch (e) {} requestAnimationFrame(f); };
-  requestAnimationFrame(f);
-}
+const tile = s => tileHTML(BY_SYM[s].z, "s");
 function paintTray() {
-  $("tray").innerHTML = tray.map((s, i) => `<button class="dk" data-i="${i}" aria-label="Odebrat ${esc(BY_SYM[s].name)}"><img src="${fullURL(BY_SYM[s].z)}" alt="${s}"></button>`).join("");
+  $("tray").innerHTML = tray.map((s, i) => { const z = BY_SYM[s].z; return `<button class="dk s ${grpOf(z)}${s.length > 1 ? " l" : ""}" data-i="${i}" aria-label="Odebrat ${esc(BY_SYM[s].name)}"><i>${z}</i><b>${s}</b><img src="ic/${z}.webp" alt=""></button>`; }).join("");
   $("cnt").textContent = tray.length + " / " + MAX;
   $("bGo").disabled = !tray.length || busy;
 }
@@ -188,7 +174,6 @@ function add(s, from) {
     k.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})`, opacity: .6 }, { transform: "none", opacity: 1 }],
       { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.25)" });
   }
-  if (k) setTimeout(() => animTile(k, BY_SYM[s].z), 300);
   hotSave();
 }
 $("tray").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b || busy) return; tray.splice(+b.dataset.i, 1); paintTray(); hotSave(); };
@@ -286,7 +271,7 @@ async function domino(L, r) {
     let p = 0; const ch = [...word];
     for (let i = 0; i < n; i++) { const part = ch.slice(p, p + L[i].length).join(""); p += L[i].length; const k = ks[i];
       k.animate([{ transform: `translateX(${-i * g}px) rotateY(0)` }, { transform: `translateX(${-i * g}px) rotateY(90deg)` }], { duration: 120, delay: i * 50, fill: "forwards" });
-      setTimeout(() => { k.style.background = KOSTKA.color(BY_SYM[L[i]].z); k.innerHTML = `<span class="lt">${esc(part)}</span>`; k.animate([{ transform: `translateX(${-i * g}px) rotateY(90deg)` }, { transform: `translateX(${-i * g}px) rotateY(0)` }], { duration: 140, fill: "forwards" }); }, i * 50 + 120); }
+      setTimeout(() => { k.innerHTML = `<span class="lt">${esc(part)}</span>`; k.animate([{ transform: `translateX(${-i * g}px) rotateY(90deg)` }, { transform: `translateX(${-i * g}px) rotateY(0)` }], { duration: 140, fill: "forwards" }); }, i * 50 + 120); }
     await wait(n * 50 + 600);
   }
   ks.forEach((k, i) => k.animate([{ transform: `translateX(${-i * g}px) rotate(0)` }, { transform: `translateX(${-i * g}px) rotate(80deg)` }],
@@ -389,7 +374,7 @@ function paintCol() {
   if (colTab === "W") { paintDict(B); return; }
   if (colTab === "P") {
     B.innerHTML = `<p class="who">Prvky. Klepni na kostku a přečti si zajímavost.</p><div class="eg">${ELEMS.map(e => isUnl(e.sym)
-      ? `<button data-z="${e.z}"><span class="dk"><img src="${fullURL(e.z)}" alt="${e.sym}"></span>${esc(e.name)}</button>`
+      ? `<button data-z="${e.z}">${tileHTML(e.z)}</button>`
       : `<button class="lk" disabled><span class="dk">🔒</span>${e.z}</button>`).join("")}</div>`;
     B.onclick = e => { const b = e.target.closest("[data-z]"); if (b) openEl(+b.dataset.z); };
     return;
@@ -420,8 +405,8 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 
 // ---------- karta prvku ----------
 function openEl(z) { const e = ELEMS[z - 1];
-  openDlg(`<div class="big"><img src="${fullURL(z)}" alt="${e.sym}"></div><h3>${esc(e.name)}</h3><p class="who">${z} · ${TIERN[TIER(z)]}</p><p>${esc(KOSTKA.desc(z))}</p><p><button class="btn" data-x>Zavřít</button></p>`, "el");
-  animTile(document.querySelector("#ov .big"), z); }
+  openDlg(`<div class="big">${tileHTML(z)}</div><h3>${esc(e.name)}</h3><p class="who">${z} · ${TIERN[TIER(z)]}</p><p>${esc(KOSTKA.desc(z))}</p><p><button class="btn" data-x>Zavřít</button></p>`, "el");
+}
 
 // ---------- karta položky ----------
 const rowOf = f => (f.match(/[A-Z][a-z]?/g) || []);

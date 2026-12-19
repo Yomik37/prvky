@@ -11,6 +11,7 @@ Hraje se v prohlížeči: https://yomik37.github.io/Al-chemie/
 
 - `index.html` – stránka a vzhled
 - `app.js` – obrazovka, kostky, sbírka, Urychlovač
+- `ic/`, `t/` – obrázky prvků a kostky (vygenerované v Gemini)
 - `kostky.js` – vzhled prvkových kostek a zajímavosti k prvkům (z Do-Mi-Oh-YEAH!)
 - `logic.js` – posouzení řady (sloučenina nebo slovo)
 - `data2.js` – další sloučeniny (498, názvy podle názvosloví)
