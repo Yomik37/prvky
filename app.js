@@ -521,6 +521,7 @@ try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.
 // ---------- nová verze na webu (GitHub Pages) ----------
 (() => {
   if (!/github\.io$|^localhost$/.test(location.hostname)) return;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   const mine = (document.querySelector('meta[name="build"]') || {}).content || "0";
   let shown = false;
   async function check() {
