@@ -2,9 +2,12 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612192158">
+<meta name="build" content="202612192212">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AlChemie</title>
+<title>PrVKY</title>
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-192.png">
+<meta name="theme-color" content="#10211f">
 <meta name="claude:search" content="Hra, ve které se ze značek chemických prvků skládají sloučeniny a česká slova. Hráč začíná s jednopísmennými prvky, za objevy sbírá částice a Urychlovač mu odemyká další. Prvky řadí jako kostky domina na tác a zkouší, jestli vznikne voda, sůl nebo slovo jako pivo či šnek. Objevy se sbírají do sbírky po policích, první objevitel nového slova k němu může napsat vlastní hlášku. Tmavá laboratoř s barevnými kostkami prvků a baňkou s bublinkami.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
@@ -44,6 +47,10 @@ h1,h2,h3,.k b{font-family:"Baloo 2",Nunito,sans-serif}
 header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 .logo{display:flex;align-items:center;gap:6px;margin:0;font-size:30px;line-height:1;flex:1}
 .logo .k{width:40px;height:46px;font-size:20px}
+.logo{gap:3px}
+.logo .dk{width:40px;filter:drop-shadow(0 1px 1px #0004)}
+.logo .dk:nth-child(odd){transform:rotate(-4deg)}
+.logo .dk:nth-child(even){transform:rotate(3deg) translateY(2px)}
 .ib{min-width:44px;height:44px;border-radius:12px;background:var(--pan);font-size:20px;display:grid;place-items:center;position:relative}
 .ib small{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:800;color:var(--mut)}
 .mode{display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-radius:14px;padding:4px;gap:4px;margin:4px 0 10px}
@@ -52,7 +59,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 </style>
 <div class="wrap">
 <header>
-  <h1 class="logo"><span class="k nek" aria-hidden="true"><i>13</i><b>Al</b></span>Chemie</h1>
+  <h1 class="logo" id="logo" aria-label="PrVKY"></h1>
   <button class="ib" id="bPt" aria-label="Prohlídka periodické tabulky"><svg viewBox="0 0 26 18" width="24" height="17" aria-hidden="true" fill="currentColor"><rect x="0" y="0" width="3" height="3" rx=".6"/><rect x="23" y="0" width="3" height="3" rx=".6"/><rect x="0" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="13.2" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="3.6" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="3.6" width="3" height="3" rx=".6" opacity="1"/><rect x="0" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="13.2" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="7.2" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="7.2" width="3" height="3" rx=".6" opacity="1"/><rect x="0" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="3.3" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="6.6" y="10.8" width="3" height="3" rx=".6" opacity="0.45"/><rect x="9.9" y="10.8" width="3" height="3" rx=".6" opacity="0.45"/><rect x="13.2" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="16.5" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="19.8" y="10.8" width="3" height="3" rx=".6" opacity="0.7"/><rect x="23" y="10.8" width="3" height="3" rx=".6" opacity="1"/><rect x="6.6" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="9.9" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="13.2" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/><rect x="16.5" y="14.6" width="3" height="3" rx=".6" opacity="0.35"/></svg></button>
   <button class="ib" id="bCol" aria-label="Sbírka">📖<small id="nCol">0</small></button>
   <button class="ib" id="bTop" aria-label="Žebříček">🏆</button>
@@ -222,11 +229,11 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px so
 </style>
 <div class="ov" id="ov" hidden></div>
 
-<script src="data.js?v=202612192158"></script>
-<script src="data2.js?v=202612192158"></script>
-<script src="logic.js?v=202612192158"></script>
-<script src="kostky.js?v=202612192158"></script>
-<script src="prohlidka.js?v=202612192158"></script>
-<script src="app.js?v=202612192158"></script>
+<script src="data.js?v=202612192212"></script>
+<script src="data2.js?v=202612192212"></script>
+<script src="logic.js?v=202612192212"></script>
+<script src="kostky.js?v=202612192212"></script>
+<script src="prohlidka.js?v=202612192212"></script>
+<script src="app.js?v=202612192212"></script>
 </body>
 </html>

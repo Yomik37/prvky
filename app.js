@@ -1,4 +1,4 @@
-// AlChemie – obrazovka, kostky, sbírka, slovník, hlášky, žebříček.
+// PrVKY – obrazovka, kostky, sbírka, slovník, hlášky, žebříček.
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -410,6 +410,8 @@ function paintDict(B) {
 }
 const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 
+
+$("logo").innerHTML = [59, 23, 19, 39].map(z => tileHTML(z)).join("");
 
 // ---------- prohlídka periodické tabulky ----------
 let prSt = [];

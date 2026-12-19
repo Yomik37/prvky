@@ -1,4 +1,4 @@
-# AlChemie
+# PrVKY
 
 Hra, ve které skládáš ze značek chemických prvků sloučeniny a česká slova (P-I-V-O = pivo).
 
