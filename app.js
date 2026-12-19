@@ -250,8 +250,13 @@ $("bGo").onclick = async () => {
   }
   const isWord = r.r === "dict" || (r.c && (r.c.sh === "D" || r.c.sh === "E"));
   const body = r.r === "dict" ? { t: "w", w: r.lm, f: r.form } : { t: isWord ? "s" : r.r === "lone" ? "l" : "c", w: name, f: row };
-  showResult(r, key, name, L, pts);
-  tray = []; paintTray(); hotSave();
+  if (popup) showResult(r, key, name, L, pts);
+  else {   // bez okna: zpráva pod tácem a tlačítko Přečíst
+    const sec = r.c && r.c.sh === "E", hd = sec ? r.c.cs : isWord ? "Nové slovo: " + name + "!" : "Objev: " + name + "!";
+    $("msg").innerHTML = `${esc(hd)} <span class="pts">+${pts} ⚛️</span><br><button class="fb" data-k="${esc(key)}">📖 Přečíst</button>`;
+    blinkLog();
+  }
+  tray = []; paintTray(); hotSave(); paintWc();
   for (const k of keys) { const fv = await claimFirst(k, Object.assign({}, body, k !== key ? { w: BYKEY.get(k).cs } : {})); if (k === key) firstNow = fv; await putMine(k); }
   if (keys.length) { pushBoard(); refreshOpen(); }
 };
@@ -344,7 +349,9 @@ function bindFirst(el, key) {
 // ---------- překryvná okna ----------
 let ovKind = "", ovArg = null;
 function openOv(html, kind) { const o = $("ov"); o.innerHTML = html; o.hidden = false; ovKind = kind; document.body.style.overflow = "hidden"; }
-function openDlg(html, kind) { openOv(`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`, kind); }
+function openDlg(html, kind) { openOv(`<div class="dlg" role="dialog" aria-modal="true"><button class="ib dx" data-x aria-label="Zavřít">✕</button>${html}</div>`, kind); }
+// volba: okno při objevu (výchozí vypnuto)
+let popup = false; try { popup = localStorage.getItem("alchP") === "1"; } catch (e) {}
 function closeOv() { $("ov").hidden = true; $("ov").innerHTML = ""; ovKind = ""; editing = null; document.body.style.overflow = ""; }
 $("ov").addEventListener("click", e => { if (e.target === $("ov") || e.target.closest("[data-x]")) closeOv(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("ov").hidden) closeOv(); });
@@ -450,6 +457,7 @@ function paintInfo() {
   const B = $("shB"); if (!B) return;
   const reps = owner ? [...FIRST.entries()].filter(([, v]) => v.h && Object.values(v.rep || {}).some(Boolean)) : [];
   B.innerHTML = `<div class="info">
+    <label class="opt"><input type="checkbox" id="optP"${popup ? " checked" : ""}> Ukázat okno při objevu</label>
     <p>Skládej ze značek prvků sloučeniny a česká slova.</p>
     <p><b>⚗️ Sloučenina:</b> počty prvků musí sedět se vzorcem, na pořadí nezáleží (H, H, O = voda).</p>
     <p><b>🔤 Slovo:</b> značky za sebou dají české slovo (P-I-V-O = pivo). Háčky a čárky se doplní samy, platí všechny tvary.</p>
@@ -458,6 +466,7 @@ function paintInfo() {
     ${owner ? `<h3 class="gh">⚑ Nahlášené hlášky<span>${reps.length}</span></h3><ul class="wl">${reps.map(([k, v]) => `<li><button data-k="${esc(k)}"><b>${esc(v.w)}</b><q>${esc(v.h)}</q><small>${esc(nameOf(v.by))} · ⚑ ${Object.values(v.rep).filter(Boolean).length}×</small></button></li>`).join("") || `<li class="who">Nic.</li>`}</ul>` : ""}
   </div>`;
   B.onclick = e => { const b = e.target.closest("[data-k]"); if (b) openCard(b.dataset.k); };
+  $("optP").onchange = e => { popup = e.target.checked; try { localStorage.setItem("alchP", popup ? "1" : "0"); } catch (x) {} };
 }
 
 // ---------- deník ----------
