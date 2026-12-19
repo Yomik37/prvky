@@ -7,10 +7,19 @@ const MOTION = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = ms => new Promise(r => setTimeout(r, MOTION ? ms : 0));
 const SUB = "₀₁₂₃₄₅₆₇₈₉", nice = f => String(f).replace(/\d/g, d => SUB[d]);
 const dateCz = t => t ? new Date(t).toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" }) : "";
+// obrázky kostek (vzhled z Do-Mi-Oh-YEAH!): celá kostka na výšku, a čtverec na klávesnici
+const FULL = new Map(), FURL = new Map(), KURL = new Map();
+function fullCv(z) { let c = FULL.get(z); if (!c) { c = document.createElement("canvas"); c.width = 136; c.height = 272; const g = c.getContext("2d"); g.scale(2, 2); try { KOSTKA.paint(g, 68, 136, z); } catch (e) {} FULL.set(z, c); } return c; }
+const fullURL = z => { let u = FURL.get(z); if (!u) { u = fullCv(z).toDataURL(); FURL.set(z, u); } return u; };
+function keyURL(z) { let u = KURL.get(z); if (u) return u;
+  const c = document.createElement("canvas"); c.width = 136; c.height = 136; const g = c.getContext("2d");
+  g.drawImage(fullCv(z), 0, 0, 136, 136, 0, 0, 136, 136);
+  if (!KOSTKA.themed(z) && KOSTKA.pic(z)) { g.save(); g.scale(2, 2); g.translate(55, 54); g.scale(.62, .62); try { KOSTKA.picDraw(g, z); } catch (e) {} g.restore(); }
+  u = c.toDataURL(); KURL.set(z, u); return u; }
 const SHELF = { A: ["🧪", "Běžné"], B: ["💎", "Vzácnosti"], C: ["🫧", "Nereagující"], D: ["🔤", "Slova"], E: ["🔒", "Tajné"] };
 
 // ---------- stav ----------
-let mode = "c", tray = [], busy = false;
+let mode = "w", tray = [], busy = false;
 // found: key -> {t, w?, f?}; unl: odemčené značky; p: částice ⚛️; u: kolikrát běžel Urychlovač
 const S = { found: {}, log: [], unl: START.slice(), p: 0, u: 0 };
 try { const o = JSON.parse(localStorage.getItem("alch1") || "{}"); Object.assign(S.found, o.found || {}); S.log = Array.isArray(o.log) ? o.log : [];
@@ -122,9 +131,12 @@ function tapEl(s, from) {
 // klávesnice odemčených prvků
 function paintEls() {
   for (const b of PT.querySelectorAll("button[data-s]")) b.classList.toggle("lk", !isUnl(b.dataset.s));
-  const L = ELEMS.filter(e => isUnl(e.sym));
-  $("kb").innerHTML = L.map(e => `<button class="k ${grpOf(e.z)}${e.sym.length > 1 ? " l" : ""}" data-s="${e.sym}" aria-label="${esc(e.name)}"><i>${e.z}</i><b>${e.sym}</b></button>`).join("");
+  const L = ELEMS.filter(e => isUnl(e.sym)); if (srt === "a") L.sort((a, b) => a.name.localeCompare(b.name, "cs"));
+  $("kb").innerHTML = L.map(e => `<button data-s="${e.sym}" aria-label="${esc(e.name)}"><img src="${keyURL(e.z)}" alt="${e.sym}"></button>`).join("");
+  $("bSrt").textContent = srt === "a" ? "A–Z" : "1–118";
 }
+let srt = "n"; try { srt = localStorage.getItem("alchS") || "n"; } catch (e) {}
+$("bSrt").onclick = () => { srt = srt === "a" ? "n" : "a"; try { localStorage.setItem("alchS", srt); } catch (e) {} paintEls(); };
 $("kb").onclick = e => { const b = e.target.closest("button[data-s]"); if (b) add(b.dataset.s, b); };
 function setView(v) { const t = v === "t"; PT.hidden = !t; $("kb").hidden = t; $("vT").setAttribute("aria-pressed", t); $("vK").setAttribute("aria-pressed", !t); try { localStorage.setItem("alchV", v); } catch (e) {} }
 $("vK").onclick = () => setView("k"); $("vT").onclick = () => setView("t");
@@ -144,16 +156,25 @@ $("bAcc").onclick = async () => {
   const sp = $("spin"); let n = 0;
   if (MOTION) await new Promise(ok => { const t = setInterval(() => { const r = locked[Math.floor(Math.random() * locked.length)]; if (sp) { sp.textContent = r.sym; sp.style.color = getComputedStyle(PT.querySelector(`[data-s="${r.sym}"]`)).backgroundColor; } if (++n > 16) { clearInterval(t); ok(); } }, 70 + n * 6); });
   if (!$("spin")) { paintEls(); return; }
-  $("spin").innerHTML = `<span class="k ${grpOf(pick.z)}${pick.sym.length > 1 ? " l" : ""}" style="width:72px;height:86px"><i>${pick.z}</i><b style="font-size:34px">${pick.sym}</b></span>`;
+  $("spin").style.height = "auto"; $("spin").innerHTML = `<div class="big"><img src="${fullURL(pick.z)}" alt="${pick.sym}"></div>`;
   $("spin").firstChild.animate([{ transform: "scale(.3) rotate(-20deg)" }, { transform: "scale(1.15)" }, { transform: "none" }], { duration: 450, easing: "ease-out" });
-  $("accR").innerHTML = `<p><b>Nový prvek: ${esc(pick.name)}!</b></p><p class="who">${TIERN[TIER(pick.z)]}</p><p><button class="btn pri" data-x>Super</button></p>`;
+  $("accR").innerHTML = `<p><b>Nový prvek: ${esc(pick.name)}!</b></p><p class="who">${TIERN[TIER(pick.z)]}</p><p>${esc(KOSTKA.desc(pick.z))}</p><p><button class="btn pri" data-x>Super</button></p>`;
+  animTile($("spin").firstChild, pick.z);
   paintEls();
 };
 
 // ---------- tác a kostky ----------
-const tile = s => { const e = BY_SYM[s]; return `<span class="k ${grpOf(e.z)}${s.length > 1 ? " l" : ""}"><i>${e.z}</i><b>${s}</b></span>`; };
+const tile = s => { const e = BY_SYM[s]; return `<span class="dk"><img src="${fullURL(e.z)}" alt="${s}"></span>`; };
+// 9 kostek má krátkou animaci: přehraje se, když kostka dopadne na tác
+function animTile(k, z) {
+  if (!MOTION || !KOSTKA.anim.has(z)) return;
+  const c = document.createElement("canvas"); c.width = 136; c.height = 272; c.style.cssText = "position:absolute;inset:0"; k.appendChild(c);
+  const g = c.getContext("2d"), t0 = performance.now();
+  const f = now => { const t = (now - t0) / 1000; if (t > 2.6 || !c.isConnected) { c.remove(); return; } g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 68, 136); try { KOSTKA.paint(g, 68, 136, z, t); } catch (e) {} requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
 function paintTray() {
-  $("tray").innerHTML = tray.map((s, i) => `<button class="k ${grpOf(BY_SYM[s].z)}${s.length > 1 ? " l" : ""}" data-i="${i}" aria-label="Odebrat ${esc(BY_SYM[s].name)}"><i>${BY_SYM[s].z}</i><b>${s}</b></button>`).join("");
+  $("tray").innerHTML = tray.map((s, i) => `<button class="dk" data-i="${i}" aria-label="Odebrat ${esc(BY_SYM[s].name)}"><img src="${fullURL(BY_SYM[s].z)}" alt="${s}"></button>`).join("");
   $("cnt").textContent = tray.length + " / " + MAX;
   $("bGo").disabled = !tray.length || busy;
 }
@@ -167,6 +188,7 @@ function add(s, from) {
     k.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})`, opacity: .6 }, { transform: "none", opacity: 1 }],
       { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.25)" });
   }
+  if (k) setTimeout(() => animTile(k, BY_SYM[s].z), 300);
   hotSave();
 }
 $("tray").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b || busy) return; tray.splice(+b.dataset.i, 1); paintTray(); hotSave(); };
@@ -264,7 +286,7 @@ async function domino(L, r) {
     let p = 0; const ch = [...word];
     for (let i = 0; i < n; i++) { const part = ch.slice(p, p + L[i].length).join(""); p += L[i].length; const k = ks[i];
       k.animate([{ transform: `translateX(${-i * g}px) rotateY(0)` }, { transform: `translateX(${-i * g}px) rotateY(90deg)` }], { duration: 120, delay: i * 50, fill: "forwards" });
-      setTimeout(() => { k.querySelector("b").textContent = part; k.querySelector("i").textContent = ""; k.animate([{ transform: `translateX(${-i * g}px) rotateY(90deg)` }, { transform: `translateX(${-i * g}px) rotateY(0)` }], { duration: 140, fill: "forwards" }); }, i * 50 + 120); }
+      setTimeout(() => { k.style.background = KOSTKA.color(BY_SYM[L[i]].z); k.innerHTML = `<span class="lt">${esc(part)}</span>`; k.animate([{ transform: `translateX(${-i * g}px) rotateY(90deg)` }, { transform: `translateX(${-i * g}px) rotateY(0)` }], { duration: 140, fill: "forwards" }); }, i * 50 + 120); }
     await wait(n * 50 + 600);
   }
   ks.forEach((k, i) => k.animate([{ transform: `translateX(${-i * g}px) rotate(0)` }, { transform: `translateX(${-i * g}px) rotate(80deg)` }],
@@ -351,7 +373,7 @@ function refreshOpen() {
 const sheet = (title, tabs, body) => `<div class="sh" role="dialog" aria-modal="true"><header><h2>${title}</h2><button class="ib" data-x aria-label="Zavřít">✕</button></header>${tabs}<div class="bd" id="shB">${body}</div></div>`;
 
 // ---------- sbírka ----------
-let colTab = "A", wv = "me";
+let colTab = "A", wv = "me", wsort = "new";
 const fcount = sh => CHEM.filter(c => c.sh === sh && S.found[c.key]).length, acount = sh => CHEM.filter(c => c.sh === sh).length;
 const myWords = () => Object.keys(S.found).filter(k => k.startsWith("w_"));
 function paintCount() { $("nCol").textContent = Object.keys(S.found).length; }
@@ -360,10 +382,18 @@ $("bCol").onclick = () => openCol();
 function paintCol() {
   const T = $("cTabs"); if (!T) return;
   T.innerHTML = [..."ABCDE"].map(s => `<button role="tab" data-t="${s}" aria-selected="${colTab === s}">${SHELF[s][0]} ${s === "E" ? fcount("E") : fcount(s) + "/" + acount(s)}</button>`).join("")
-    + `<button role="tab" data-t="W" aria-selected="${colTab === "W"}">📖 ${myWords().length}</button>`;
+    + `<button role="tab" data-t="W" aria-selected="${colTab === "W"}">📖 ${myWords().length}</button>`
+    + `<button role="tab" data-t="P" aria-selected="${colTab === "P"}">⚛️ ${S.unl.length}/118</button>`;
   T.onclick = e => { const b = e.target.closest("[data-t]"); if (b) { colTab = b.dataset.t; paintCol(); $("shB").scrollTop = 0; } };
   const B = $("shB");
   if (colTab === "W") { paintDict(B); return; }
+  if (colTab === "P") {
+    B.innerHTML = `<p class="who">Prvky. Klepni na kostku a přečti si zajímavost.</p><div class="eg">${ELEMS.map(e => isUnl(e.sym)
+      ? `<button data-z="${e.z}"><span class="dk"><img src="${fullURL(e.z)}" alt="${e.sym}"></span>${esc(e.name)}</button>`
+      : `<button class="lk" disabled><span class="dk">🔒</span>${e.z}</button>`).join("")}</div>`;
+    B.onclick = e => { const b = e.target.closest("[data-z]"); if (b) openEl(+b.dataset.z); };
+    return;
+  }
   const gs = GROUPS.filter(g => g.sh === colTab);
   B.innerHTML = `<p class="who">${SHELF[colTab][1]}${colTab === "D" ? " s příběhem" : ""}</p>` + gs.map(g => {
     const items = CHEM.filter(c => c.g === g.g && c.sh === g.sh), ok = items.filter(c => S.found[c.key]), no = items.length - ok.length;
@@ -375,16 +405,23 @@ function paintCol() {
 }
 function mask(w) { return [...w].map((ch, i) => i ? "_" : ch).join(" "); }
 function paintDict(B) {
-  const mine = myWords().map(k => [k, S.found[k]]).sort((a, b) => b[1].t - a[1].t);
+  const mine = myWords().map(k => [k, S.found[k]]), wn = x => x[1].w || x[0].slice(2);
+  mine.sort(wsort === "len" ? (a, b) => [...wn(b)].length - [...wn(a)].length || wn(a).localeCompare(wn(b), "cs") : wsort === "abc" ? (a, b) => wn(a).localeCompare(wn(b), "cs") : (a, b) => b[1].t - a[1].t);
   const all = [...FIRST.entries()].filter(([, v]) => v.t === "w").sort((a, b) => b[1].at - a[1].at);
   const list = wv === "me" ? mine.map(([k, v]) => { const f = FIRST.get(k); return { k, w: v.w || (f && f.w) || k.slice(2), by: f && f.by, h: f && f.h, like: f ? Object.values(f.like || {}).filter(Boolean).length : 0 }; })
     : all.map(([k, v]) => ({ k, w: S.found[k] ? v.w : mask(v.w || ""), hid: !S.found[k], by: v.by, h: S.found[k] ? v.h : "", like: Object.values(v.like || {}).filter(Boolean).length }));
   B.innerHTML = `<div class="seg" role="group"><button data-v="me" aria-pressed="${wv === "me"}">Moje slova</button>${db ? `<button data-v="all" aria-pressed="${wv === "all"}">Všech hráčů</button>` : ""}</div>
+    ${wv === "me" ? `<div class="seg" role="group" aria-label="Řazení" style="margin-top:8px"><button data-o="new" aria-pressed="${wsort === "new"}">Nejnovější</button><button data-o="len" aria-pressed="${wsort === "len"}">Nejdelší</button><button data-o="abc" aria-pressed="${wsort === "abc"}">A–Z</button></div>` : ""}
     <p class="who">${wv === "me" ? mine.length + " " + pl(mine.length, "slovo", "slova", "slov") + " bez příběhu." : all.length + " " + pl(all.length, "slovo", "slova", "slov") + " všech hráčů. Každé patří tomu, kdo ho složil první."}</p>
     <ul class="wl">${list.map(x => `<li><button data-k="${esc(x.k)}"${x.hid ? " disabled" : ""}><b>${esc(x.w)}</b>${x.h ? `<q>${esc(x.h)}</q>` : ""}<small>${x.by ? (x.by === me ? "✍️ Tvoje první" : "Poprvé " + esc(nameOf(x.by))) : ""}${x.like ? " · 👍 " + x.like : ""}</small></button></li>`).join("") || `<li class="who">📖 …</li>`}</ul>`;
-  B.onclick = e => { const v = e.target.closest("[data-v]"); if (v) { wv = v.dataset.v; paintDict(B); return; } const b = e.target.closest("[data-k]"); if (b && !b.disabled) openCard(b.dataset.k); };
+  B.onclick = e => { const o = e.target.closest("[data-o]"); if (o) { wsort = o.dataset.o; paintDict(B); return; } const v = e.target.closest("[data-v]"); if (v) { wv = v.dataset.v; paintDict(B); return; } const b = e.target.closest("[data-k]"); if (b && !b.disabled) openCard(b.dataset.k); };
 }
 const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
+
+// ---------- karta prvku ----------
+function openEl(z) { const e = ELEMS[z - 1];
+  openDlg(`<div class="big"><img src="${fullURL(z)}" alt="${e.sym}"></div><h3>${esc(e.name)}</h3><p class="who">${z} · ${TIERN[TIER(z)]}</p><p>${esc(KOSTKA.desc(z))}</p><p><button class="btn" data-x>Zavřít</button></p>`, "el");
+  animTile(document.querySelector("#ov .big"), z); }
 
 // ---------- karta položky ----------
 const rowOf = f => (f.match(/[A-Z][a-z]?/g) || []);
@@ -450,6 +487,6 @@ $("logL").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b 
 // ---------- obnova po nové verzi ----------
 function hotSave() { try { window.claude?.hot?.snapshot(() => ({ tray, mode })); } catch (e) {} }
 function start(d) { if (d && Array.isArray(d.tray)) tray = d.tray.filter(s => BY_SYM[s] && isUnl(s)).slice(0, MAX); if (d && d.mode) setMode(d.mode); paintTray(); }
-paintTray(); paintLog(); paintCount(); paintEls(); paintAcc(); paintWc();
+paintTray(); paintLog(); paintCount(); paintEls(); paintAcc(); paintWc(); loadDict();
 try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } catch (e) {}
 }

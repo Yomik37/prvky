@@ -40,13 +40,16 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
   <button class="ib" id="bInfo" aria-label="O hře">☰</button>
 </header>
 <div class="mode" role="group" aria-label="Co skládám">
-  <button id="mC" aria-pressed="true">⚗️ Sloučenina</button>
-  <button id="mW" aria-pressed="false">🔤 Slovo</button>
+  <button id="mW" aria-pressed="true">🔤 Slovo</button>
+  <button id="mC" aria-pressed="false">⚗️ Sloučenina</button>
 </div>
 
 <style>
 .bench{background:var(--pan);border-radius:18px;padding:10px;box-shadow:0 2px 0 var(--line)}
-.tray{display:flex;gap:6px;overflow-x:auto;min-height:66px;padding:6px 4px 8px;align-items:flex-end;scroll-behavior:smooth;scrollbar-width:thin}
+.dk{flex:none;width:34px;height:68px;border-radius:6px;overflow:hidden;padding:0;box-shadow:0 3px 0 #0005;background:var(--c,#ccc);position:relative;transform-origin:100% 100%;display:inline-block;vertical-align:bottom}
+.dk img,.dk canvas{width:100%;height:100%;display:block}
+.dk .lt{position:absolute;inset:0;display:grid;place-items:center;font:800 20px/1 "Baloo 2",sans-serif;color:#10211f}
+.tray{display:flex;gap:6px;overflow-x:auto;min-height:84px;padding:6px 4px 8px;align-items:flex-end;scroll-behavior:smooth;scrollbar-width:thin}
 .tray:empty::before{content:"👇 Klepej na prvky.";color:var(--mut);margin:auto;font-weight:700}
 .k{flex:none;width:44px;height:54px;border-radius:9px;background:var(--c,#ccc);color:#10211f;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 2px #ffffff80,0 3px 0 #0005;transform-origin:100% 100%}
 .k i{position:absolute;top:2px;left:4px;font-size:9px;font-style:normal;font-weight:800;opacity:.7}
@@ -79,8 +82,10 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 .acc b{font-size:18px}.acc span{color:var(--mut);font-size:14px}
 .acc.ok{background:var(--acc2);color:#10211f}.acc.ok span{color:#10211f}
 .kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:10px}
-.kb .k{width:auto;height:64px}.kb .k b{font-size:25px}.kb .k.l b{font-size:22px}.kb .k i{font-size:10px}
-.kb .k:active{transform:scale(.92)}
+.kb button{aspect-ratio:1;border-radius:9px;overflow:hidden;padding:0;box-shadow:0 3px 0 #0005}
+.kb button img{width:100%;height:100%;display:block}
+.kb button:active{transform:scale(.92)}
+.srt{height:44px;padding:0 10px;border-radius:12px;background:var(--pan);font-weight:800;font-size:14px}
 .lupa{position:fixed;z-index:20;width:84px;height:96px;border-radius:16px;pointer-events:none;background:var(--c);color:#10211f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px #0007,inset 0 0 0 3px #fff9;transform:translate(-50%,-100%)}
 .lupa b{font:800 36px/1 "Baloo 2",sans-serif}.lupa small{font-size:12px;font-weight:800}
 .lupa.lk{background:var(--pan2);color:var(--mut)}
@@ -88,6 +93,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 </style>
 <div class="kbar">
   <div class="seg" role="group" aria-label="Zobrazení prvků"><button id="vK" aria-pressed="true">⌨️ Moje prvky</button><button id="vT" aria-pressed="false">🧪 Tabulka</button></div>
+  <button class="srt" id="bSrt" aria-label="Řazení prvků">1–118</button>
   <button class="acc" id="bAcc" aria-label="Urychlovač">⚛️ <b id="nP">0</b><span>Urychlovač <i id="cost">5</i></span></button>
 </div>
 <section class="kb" id="kb" aria-label="Moje prvky"></section>
@@ -163,7 +169,13 @@ table.top{width:100%;border-collapse:collapse}
 .dlg h3{margin:6px 0 4px;font-size:24px;line-height:1.15}
 .dlg p{margin:6px 0}
 .dlg .row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}
-.dlg .row .k{width:36px;height:44px}.dlg .row .k b{font-size:17px}
+.dlg .row .dk{width:40px;height:80px}
+.big{width:96px;height:192px;border-radius:10px;overflow:hidden;margin:6px auto;box-shadow:0 4px 0 #0005}
+.big img{width:100%;height:100%;display:block}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.eg button{text-align:center;font-size:12px;font-weight:700;color:var(--mut)}
+.eg .dk{width:100%;height:auto;aspect-ratio:1/2;display:block;margin-bottom:3px}
+.eg .lk .dk{display:grid;place-items:center;background:var(--pan2);box-shadow:none;border:2px dashed var(--line);color:var(--mut);font-size:18px}
 .fml{font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;line-height:1}
 .who{color:var(--mut);font-size:14px}
 .hl{background:var(--pan);border-radius:14px;padding:10px 12px;margin:12px 0 4px;text-align:left}
@@ -185,6 +197,7 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px so
 
 <script src="data.js"></script>
 <script src="logic.js"></script>
+<script src="kostky.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
