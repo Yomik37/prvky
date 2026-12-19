@@ -13,6 +13,7 @@ Hraje se v prohlížeči: https://yomik37.github.io/Al-chemie/
 - `app.js` – obrazovka, kostky, sbírka, Urychlovač
 - `kostky.js` – vzhled prvkových kostek a zajímavosti k prvkům (z Do-Mi-Oh-YEAH!)
 - `logic.js` – posouzení řady (sloučenina nebo slovo)
+- `data2.js` – další sloučeniny (498, názvy podle názvosloví)
 - `data.js` – sloučeniny, slova s příběhem a názvy prvků (z Do-Mi-Oh-YEAH!)
 - `slovnik.js` – slovník
 

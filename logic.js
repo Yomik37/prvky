@@ -42,7 +42,7 @@
 
   // sbírka: police, kategorie, položky
   const CHEM = [], GROUPS = [];
-  { let sh = "", g = ""; for (const l of G.DATA.split("\n")) {
+  { let sh = "", g = ""; for (const l of (G.DATA + (G.DATA2 ? "\n" + G.DATA2 : "")).split("\n")) {
       if (!l) continue;
       if (l[0] === "#") { const q = l.slice(1).split(" "); sh = q[0]; g = q[1]; GROUPS.push({ g, sh, nm: q.slice(2).join(" "), n: 0 }); continue; }
       const [f0, cs, tx] = l.split("|"), wd = sh === "D" || sh === "E", [f, show] = f0.split("="), o = count(wd ? "" : f);

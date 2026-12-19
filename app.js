@@ -249,7 +249,7 @@ $("bGo").onclick = async () => {
   const now = Date.now(), keys = r.r === "lone" ? r.nw.map(c => c.key) : [key];
   for (const k of keys) S.found[k] = { t: now, w: r.r === "dict" ? r.lm : "", f: r.r === "dict" ? r.form : "" };
   const len = L.join("").length, isW0 = r.r === "dict" || (r.c && (r.c.sh === "D" || r.c.sh === "E"));
-  const pts = r.r === "lone" ? 3 * keys.length : r.r === "dict" ? Math.max(1, len - 2) : isW0 ? 2 * Math.max(1, len - 2) : r.c.sh === "B" ? 5 : 2;
+  const pts = r.r === "lone" ? 3 * keys.length : r.r === "dict" ? Math.max(1, len - 2) : isW0 ? 2 * Math.max(1, len - 2) : r.c.sh === "B" ? 5 : r.c.g === "da" ? 1 : 2;
   S.p += pts; saveState(); paintAcc();
   saveLocal(); paintLog(); paintCount(); say("", "");
   busy = true; paintTray();
