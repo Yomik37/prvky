@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlChemie</title>
+<meta name="claude:search" content="Hra, ve které se ze značek chemických prvků skládají sloučeniny a česká slova. Hráč začíná s jednopísmennými prvky, za objevy sbírá částice a Urychlovač mu odemyká další. Prvky řadí jako kostky domina na tác a zkouší, jestli vznikne voda, sůl nebo slovo jako pivo či šnek. Objevy se sbírají do sbírky po policích, první objevitel nového slova k němu může napsat vlastní hlášku. Tmavá laboratoř s barevnými kostkami prvků a baňkou s bublinkami.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9efed,#0d1a1c);--pan:light-dark(#ffffff,#152a2d);--pan2:light-dark(#dfe8e5,#1c3539);--ink:light-dark(#10211f,#e6f2ef);--mut:light-dark(#4f6662,#9bb5b0);--acc:#ff4f7e;--acc2:#ffd23f;--line:light-dark(#c7d5d1,#26474c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+h1,h2,h3,.k b{font-family:"Baloo 2",Nunito,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 8px 90px}
+[hidden]{display:none!important}
+.alk{--c:#f2a65a}.zem{--c:#f5d76e}.pre{--c:#e9a3a3}.nep{--c:#a9c4d9}.pol{--c:#b9d98c}.nek{--c:#8fd6b4}.hal{--c:#e6e68a}.vzp{--c:#b7a6e6}.lan{--c:#f0b8d8}.akt{--c:#e6a0c8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
+.logo{display:flex;align-items:center;gap:6px;margin:0;font-size:30px;line-height:1;flex:1}
+.logo .k{width:40px;height:46px;font-size:20px}
+.ib{min-width:44px;height:44px;border-radius:12px;background:var(--pan);font-size:20px;display:grid;place-items:center;position:relative}
+.ib small{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:800;color:var(--mut)}
+.mode{display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-radius:14px;padding:4px;gap:4px;margin:4px 0 10px}
+.mode button{height:44px;border-radius:10px;font-weight:800}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="wrap">
+<header>
+  <h1 class="logo"><span class="k nek" aria-hidden="true"><i>13</i><b>Al</b></span>Chemie</h1>
+  <button class="ib" id="bCol" aria-label="Sbírka">📖<small id="nCol">0</small></button>
+  <button class="ib" id="bTop" aria-label="Žebříček">🏆</button>
+  <button class="ib" id="bInfo" aria-label="O hře">☰</button>
+</header>
+<div class="mode" role="group" aria-label="Co skládám">
+  <button id="mC" aria-pressed="true">⚗️ Sloučenina</button>
+  <button id="mW" aria-pressed="false">🔤 Slovo</button>
+</div>
+
+<style>
+.bench{background:var(--pan);border-radius:18px;padding:10px;box-shadow:0 2px 0 var(--line)}
+.tray{display:flex;gap:6px;overflow-x:auto;min-height:66px;padding:6px 4px 8px;align-items:flex-end;scroll-behavior:smooth;scrollbar-width:thin}
+.tray:empty::before{content:"👇 Klepej na prvky.";color:var(--mut);margin:auto;font-weight:700}
+.k{flex:none;width:44px;height:54px;border-radius:9px;background:var(--c,#ccc);color:#10211f;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 0 0 2px #ffffff80,0 3px 0 #0005;transform-origin:100% 100%}
+.k i{position:absolute;top:2px;left:4px;font-size:9px;font-style:normal;font-weight:800;opacity:.7}
+.k b{font-size:21px;line-height:1}
+.k.l b{font-size:17px}
+.bar{display:flex;align-items:center;gap:8px;margin-top:4px}
+.bar .ib{background:var(--pan2)}
+.bar span{flex:1;text-align:center;color:var(--mut);font-weight:700;font-size:14px}
+.go{height:48px;padding:0 22px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;font-size:18px;box-shadow:0 3px 0 #a3163f}
+.go:disabled{opacity:.45}
+.msg{margin:8px 2px 0;min-height:24px;font-weight:800;text-align:center}
+.msg small{display:block;font-weight:600;color:var(--mut)}
+.msg button{text-decoration:underline}
+</style>
+<section class="bench" aria-label="Tác">
+  <div class="tray" id="tray"></div>
+  <div class="bar">
+    <button class="ib" id="bClr" aria-label="Smazat vše">🗑</button>
+    <button class="ib" id="bBack" aria-label="Smazat poslední">⌫</button>
+    <span id="cnt">0 / 60</span>
+    <button class="go" id="bGo" disabled>Zkusit</button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+</section>
+
+<style>
+.kbar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.kbar .seg{flex:1 1 auto}
+.acc{height:44px;padding:0 12px;border-radius:12px;background:var(--pan);font-weight:800;display:flex;align-items:center;gap:6px;margin-left:auto}
+.acc b{font-size:18px}.acc span{color:var(--mut);font-size:14px}
+.acc.ok{background:var(--acc2);color:#10211f}.acc.ok span{color:#10211f}
+.kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:10px}
+.kb .k{width:auto;height:64px}.kb .k b{font-size:25px}.kb .k.l b{font-size:22px}.kb .k i{font-size:10px}
+.kb .k:active{transform:scale(.92)}
+.lupa{position:fixed;z-index:20;width:84px;height:96px;border-radius:16px;pointer-events:none;background:var(--c);color:#10211f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px #0007,inset 0 0 0 3px #fff9;transform:translate(-50%,-100%)}
+.lupa b{font:800 36px/1 "Baloo 2",sans-serif}.lupa small{font-size:12px;font-weight:800}
+.lupa.lk{background:var(--pan2);color:var(--mut)}
+.pt button.lk{background:var(--pan2);color:var(--mut);opacity:.6}
+</style>
+<div class="kbar">
+  <div class="seg" role="group" aria-label="Zobrazení prvků"><button id="vK" aria-pressed="true">⌨️ Moje prvky</button><button id="vT" aria-pressed="false">🧪 Tabulka</button></div>
+  <button class="acc" id="bAcc" aria-label="Urychlovač">⚛️ <b id="nP">0</b><span>Urychlovač <i id="cost">5</i></span></button>
+</div>
+<section class="kb" id="kb" aria-label="Moje prvky"></section>
+<div class="lupa" id="lupa" hidden></div>
+<style>
+.pt{container-type:inline-size;margin-top:12px;display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pt button{aspect-ratio:.86;border-radius:3px;background:var(--c);color:#10211f;font-weight:800;font-family:"Baloo 2",sans-serif;font-size:2.7cqi;line-height:1;display:grid;place-items:center;position:relative;padding:0}
+.pt button i{display:none}
+.pt button:active{transform:scale(.9);filter:brightness(1.15)}
+.pt .gap{grid-column:3;font-size:2cqi;color:var(--mut);display:grid;place-items:center}
+.pt .sp{grid-column:1/-1;height:6px}
+@container (min-width:600px){.pt button i{display:block;position:absolute;top:1px;left:2px;font-style:normal;font-size:1.3cqi;opacity:.65}.pt button{font-size:2.4cqi}}
+</style>
+<section class="pt" id="pt" aria-label="Periodická tabulka" hidden></section>
+
+<style>
+.log{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;pointer-events:none}
+.log>div{pointer-events:auto;width:min(760px,100%);background:var(--pan);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0004;max-height:60vh;display:flex;flex-direction:column}
+.lb{display:flex}
+.lb button{height:48px;font-weight:800;display:flex;gap:8px;align-items:center;justify-content:center;flex:1;border-radius:18px 18px 0 0}
+.lb #bWc{flex:none;padding:0 14px;color:var(--mut)}.lb #bWc b{color:var(--ink)}
+@keyframes blink{0%,100%{background:transparent}30%{background:var(--acc2);color:#10211f}}
+.lb .bl{animation:blink .9s ease 2}
+.msg .fb{display:inline-block;margin-top:6px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--acc2);color:#10211f;text-decoration:none}
+.log ol{list-style:none;margin:0;padding:0 10px 14px;overflow:auto}
+.log li button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
+.log li em{font-style:normal;flex:none}
+.log li b{font-family:"Baloo 2",sans-serif;flex:none}
+.log li span{flex:1;color:var(--mut);font-size:14px}
+</style>
+<div class="log"><div>
+  <div class="lb"><button id="bLog" aria-expanded="false">📜 Deník <small id="nLog"></small> <span id="aLog">▲</span></button><button id="bWc" aria-label="Moje slova ze všech, která jdou složit">📖 <b id="wc">0</b> / <span id="wt">…</span></button></div>
+  <ol id="logL" hidden></ol>
+</div></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:min(760px,100%);max-height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sh>header{padding:10px 12px;background:var(--pan);display:flex;align-items:center;gap:8px}
+.sh>header h2{margin:0;flex:1;font-size:24px}
+.sh .bd{overflow:auto;padding:12px}
+.sh>header,.tabs{flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:var(--pan)}
+.tabs button{flex:none;height:44px;padding:0 12px;border-radius:12px 12px 0 0;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--bg)}
+.gh{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px;font-size:18px}
+.gh span{margin-left:auto;color:var(--mut);font-size:15px}
+.pr{height:6px;border-radius:3px;background:var(--pan2);overflow:hidden;margin-bottom:8px}
+.pr i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.card{background:var(--pan);border-radius:12px;padding:8px;text-align:left;border-top:5px solid var(--c,var(--line));min-height:66px}
+.card b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.1;overflow-wrap:anywhere}
+.card small{color:var(--mut);font-size:13px;line-height:1.2;display:block}
+.card.q{background:transparent;border:2px dashed var(--line);border-top-width:5px}
+.card.q b{color:var(--mut)}
+.pts{display:inline-block;background:var(--acc2);color:#10211f;font-weight:800;border-radius:20px;padding:2px 12px;margin:4px 0}
+.spin{font:800 54px/1 "Baloo 2",sans-serif;height:96px;display:grid;place-items:center}
+.card.hid{display:grid;place-items:center;color:var(--mut);font-weight:800;border-top-color:var(--line);background:transparent;border:2px dashed var(--line)}
+.seg{display:inline-flex;background:var(--pan);border-radius:12px;padding:3px;gap:3px}
+.seg button{height:40px;padding:0 12px;border-radius:9px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wl{list-style:none;padding:0;margin:10px 0 0}
+.wl li button{width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);display:block}
+.wl b{font-family:"Baloo 2",sans-serif;font-size:19px}
+.wl small{display:block;color:var(--mut)}
+.wl q{display:block;font-style:italic}
+table.top{width:100%;border-collapse:collapse}
+.top th,.top td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+.top th:nth-child(2),.top td:nth-child(2){text-align:left}
+.top tr.me td{font-weight:800;color:var(--acc)}
+.dlg{background:var(--bg);width:min(520px,100%);border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;padding:16px 16px 22px;text-align:center}
+.dlg h3{margin:6px 0 4px;font-size:24px;line-height:1.15}
+.dlg p{margin:6px 0}
+.dlg .row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}
+.dlg .row .k{width:36px;height:44px}.dlg .row .k b{font-size:17px}
+.fml{font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;line-height:1}
+.who{color:var(--mut);font-size:14px}
+.hl{background:var(--pan);border-radius:14px;padding:10px 12px;margin:12px 0 4px;text-align:left}
+.hl q{display:block;font-size:17px;font-weight:700}
+.hl .who{margin-top:2px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.acts button,.btn{min-height:40px;padding:0 12px;border-radius:10px;background:var(--pan2);font-weight:800}
+.acts button[aria-pressed=true]{background:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);color:#fff;min-height:48px;padding:0 20px;font-size:17px}
+textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--pan);color:var(--ink);padding:8px;resize:vertical;min-height:64px}
+.cc{font-size:13px;color:var(--mut);text-align:right}
+.fl{position:relative;width:96px;height:112px;margin:0 auto}
+.fl svg{width:100%;height:100%}
+.fl s{position:absolute;bottom:20px;width:8px;height:8px;border-radius:50%;background:#fff9;animation:bub 1.6s ease-in infinite;text-decoration:none}
+@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-62px);opacity:0}}
+.info p{margin:8px 0}
+</style>
+<div class="ov" id="ov" hidden></div>
+
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
