@@ -516,4 +516,25 @@ function hotSave() { try { window.claude?.hot?.snapshot(() => ({ tray, mode }));
 function start(d) { if (d && Array.isArray(d.tray)) tray = d.tray.filter(s => BY_SYM[s] && isUnl(s)).slice(0, MAX); if (d && d.mode) setMode(d.mode); paintTray(); }
 paintTray(); paintLog(); paintCount(); paintEls(); paintAcc(); paintWc(); loadDict();
 try { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); } catch (e) {}
+// ---------- nová verze na webu (GitHub Pages) ----------
+(() => {
+  if (!/github\.io$|^localhost$/.test(location.hostname)) return;
+  const mine = (document.querySelector('meta[name="build"]') || {}).content || "0";
+  let shown = false;
+  async function check() {
+    if (shown || document.hidden) return;
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+      const v = String((await r.json()).v || "");
+      if (!v || v === mine) return;
+      if (!$("ov").hidden) return;           // něco je otevřené, zkusí se příště
+      shown = true;
+      openDlg(`<div class="big">✨</div><h3>Hra je upravená</h3><p>Na webu je nová verze. Načti ji znovu, tvůj postup zůstane.</p>
+        <p><button class="btn" id="bRel">🔄 Načíst znovu</button></p><p><button class="btn" style="opacity:.7" data-x>Teď ne</button></p>`, "upd");
+      $("bRel").onclick = () => { location.href = location.pathname + "?v=" + encodeURIComponent(v); };
+    } catch (e) {}
+  }
+  setTimeout(check, 3000); setInterval(check, 5 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
 }
