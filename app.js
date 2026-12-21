@@ -179,7 +179,7 @@ function add(s, from) {
 $("tray").onclick = e => { const b = e.target.closest("button[data-i]"); if (!b || busy) return; tray.splice(+b.dataset.i, 1); paintTray(); hotSave(); };
 $("bClr").onclick = () => { if (busy) return; tray = []; paintTray(); say("", ""); hotSave(); };
 $("bBack").onclick = () => { if (busy) return; tray.pop(); paintTray(); hotSave(); };
-function setMode(m) { mode = m; $("mC").setAttribute("aria-pressed", m === "c"); $("mW").setAttribute("aria-pressed", m === "w"); say("", ""); if (m === "w") loadDict(); hotSave(); }
+function setMode(m) { mode = m; $("mC").setAttribute("aria-pressed", m === "c"); $("mW").setAttribute("aria-pressed", m === "w"); say("", ""); if (m === "w") loadDict(); paintTg(); hotSave(); }
 $("mC").onclick = () => setMode("c"); $("mW").onclick = () => setMode("w");
 function say(h, sub, key) {
   $("msg").innerHTML = h ? (key ? `<button data-k="${esc(key)}">${esc(h)}</button>` : esc(h)) + (sub ? `<small>${esc(sub)}</small>` : "") : "";
@@ -194,6 +194,45 @@ function paintWc() {
 }
 $("bWc").onclick = () => openCol("W");
 $("msg").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) openCard(b.dataset.k); };
+
+
+// ---------- Hádej vzorec: úkol v režimu Sloučenina ----------
+const REALC = CHEM.filter(c => c.sh === "A" || c.sh === "B");
+const elsOf = c => c.set.split(".");
+const today = () => new Date().toISOString().slice(0, 10);
+const HINTS = 3;
+let Q = { k: null, h: [], s: 0, d: "", n: 0 };   // úkol, odkryté prvky, série, den a počet nápověd
+try { Object.assign(Q, JSON.parse(localStorage.getItem("alchQ") || "{}")); } catch (e) {}
+const saveQ = () => { try { localStorage.setItem("alchQ", JSON.stringify(Q)); } catch (e) {} };
+const hintsLeft = () => Q.d === today() ? Math.max(0, HINTS - Q.n) : HINTS;
+function pickTg(skip) {
+  const ok = c => !S.found[c.key] && c.key !== skip && elsOf(c).every(isUnl);
+  const tiers = [REALC.filter(c => c.sh === "A" && c.g !== "da"), REALC.filter(c => c.sh === "A" && c.g === "da"), REALC.filter(c => c.sh === "B")];
+  for (const t of tiers) { const L = t.filter(ok); if (L.length) { Q.k = L[Math.floor(Math.random() * L.length)].key; Q.h = []; saveQ(); return; } }
+  if (skip && BYKEY.get(skip) && !S.found[skip]) { Q.k = skip; saveQ(); return; }
+  Q.k = null; Q.h = []; saveQ();
+}
+function paintTg() {
+  const box = $("tg"); box.hidden = mode !== "c"; if (box.hidden) return;
+  if (!Q.k || S.found[Q.k] || !BYKEY.get(Q.k) || !elsOf(BYKEY.get(Q.k)).every(isUnl)) pickTg();
+  const c = Q.k && BYKEY.get(Q.k);
+  $("tgN").textContent = c ? c.cs : "Z tvých prvků už máš všechno!";
+  $("tgH").textContent = c && Q.h.length ? "Patří tam: " + Q.h.join(", ") : c ? "" : "Odemkni další prvky v Urychlovači.";
+  const left = hintsLeft();
+  $("bHint").disabled = !c || !left || Q.h.length >= elsOf(c).length; $("hN").textContent = "(" + left + ")";
+  $("bSkip").disabled = !c;
+  $("tgS").textContent = Q.s > 0 ? "🔥 Série: " + Q.s : "";
+}
+$("bSkip").onclick = () => { pickTg(Q.k); say("", ""); paintTg(); };
+$("bHint").onclick = () => {
+  const c = Q.k && BYKEY.get(Q.k); if (!c) return;
+  if (!hintsLeft()) { say("Dnešní nápovědy došly.", "Zítra budou nové."); return; }
+  const rest = elsOf(c).filter(s => !Q.h.includes(s)); if (!rest.length) return;
+  if (Q.d !== today()) { Q.d = today(); Q.n = 0; }
+  Q.n++; Q.h.push(rest[Math.floor(Math.random() * rest.length)]); saveQ(); paintTg();
+};
+function paintCc() { $("cc").textContent = REALC.filter(c => S.found[c.key]).length; $("ct").textContent = REALC.length; }
+$("bCc").onclick = () => openCol("A");
 
 // ---------- slovník (načte se, až je potřeba) ----------
 let dictP = null;
@@ -253,9 +292,13 @@ $("bGo").onclick = async () => {
   if (popup) showResult(r, key, name, L, pts);
   else {   // bez okna: zpráva pod tácem a tlačítko Přečíst
     const sec = r.c && r.c.sh === "E", hd = sec ? r.c.cs : isWord ? "Nové slovo: " + name + "!" : "Objev: " + name + "!";
-    $("msg").innerHTML = `${esc(hd)} <span class="pts">+${pts} ⚛️</span><br><button class="fb" data-k="${esc(key)}">📖 Přečíst</button>`;
+    const hit = mode === "c" && Q.k && keys.includes(Q.k), qc = hit && BYKEY.get(Q.k);
+    const hd2 = hit ? "Správně! " + qc.show.replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[d]) + " je " + qc.cs + "." : hd;
+    $("msg").innerHTML = `${esc(hd2)} <span class="pts">+${pts} ⚛️</span><br><button class="fb" data-k="${esc(key)}">📖 Přečíst</button>`;
     blinkLog();
   }
+  if (mode === "c" && Q.k && keys.includes(Q.k)) { Q.s = Q.h.length ? 0 : Q.s + 1; Q.k = null; Q.h = []; saveQ(); }
+  paintTg(); paintCc();
   tray = []; paintTray(); hotSave(); paintWc();
   for (const k of keys) { const fv = await claimFirst(k, Object.assign({}, body, k !== key ? { w: BYKEY.get(k).cs } : {})); if (k === key) firstNow = fv; await putMine(k); }
   if (keys.length) { pushBoard(); refreshOpen(); }
@@ -412,6 +455,7 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 
 
 $("logo").innerHTML = [59, 23, 19, 39].map(z => tileHTML(z)).join("");
+paintTg(); paintCc();
 
 // ---------- prohlídka periodické tabulky ----------
 let prSt = [];

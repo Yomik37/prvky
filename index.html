@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612211436">
+<meta name="build" content="202612211459">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PrVKY</title>
 <link rel="icon" href="ikona-192.png">
@@ -98,6 +98,11 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 .msg button{text-decoration:underline}
 </style>
 <section class="bench" aria-label="Tác">
+  <div class="tg" id="tg" hidden>
+    <div class="tgt"><span>Poskládej:</span> <b id="tgN"></b></div>
+    <div class="tgh" id="tgH"></div>
+    <div class="tgb"><button id="bSkip">⏭ Jiný</button><button id="bHint">💡 Nápověda <small id="hN"></small></button><span id="tgS"></span></div>
+  </div>
   <div class="tray" id="tray"></div>
   <div class="bar">
     <button class="ib" id="bClr" aria-label="Smazat vše">🗑</button>
@@ -147,7 +152,18 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 .log>div{pointer-events:auto;width:min(760px,100%);background:var(--pan);border-radius:18px 18px 0 0;box-shadow:0 -4px 20px #0004;max-height:60vh;display:flex;flex-direction:column}
 .lb{display:flex}
 .lb button{height:48px;font-weight:800;display:flex;gap:8px;align-items:center;justify-content:center;flex:1;border-radius:18px 18px 0 0}
-.lb #bWc{flex:none;padding:0 14px;color:var(--mut)}.lb #bWc b{color:var(--ink)}
+.lb #bWc,.lb #bCc{flex:none;padding:0 9px;color:var(--mut);gap:4px;font-size:14px}.lb #bWc b,.lb #bCc b{color:var(--ink)}
+.lb #bLog{min-width:0;white-space:nowrap}
+.tg{background:var(--pan);border-radius:16px;padding:10px 12px;margin-bottom:10px;text-align:center}
+.tgt{font-size:15px;color:var(--mut);font-weight:700}
+.tgt b{display:block;font-size:21px;color:var(--ink);line-height:1.2;margin-top:2px}
+.tgh{font-weight:800;margin-top:4px}
+.tgh:empty{display:none}
+.tgb{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tgb button{background:var(--bg);border-radius:12px;padding:6px 12px;font-weight:800}
+.tgb button:disabled{opacity:.5}
+.tgb small{color:var(--mut)}
+#tgS{font-weight:800}
 @keyframes blink{0%,100%{background:transparent}30%{background:var(--acc2);color:#10211f}}
 .lb .bl{animation:blink .9s ease 2}
 .msg .fb{display:inline-block;margin-top:6px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--acc2);color:#10211f;text-decoration:none}
@@ -158,7 +174,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 0 6px}
 .log li span{flex:1;color:var(--mut);font-size:14px}
 </style>
 <div class="log"><div>
-  <div class="lb"><button id="bLog" aria-expanded="false">📜 Deník <small id="nLog"></small> <span id="aLog">▲</span></button><button id="bWc" aria-label="Moje slova ze všech, která jdou složit">📖 <b id="wc">0</b> / <span id="wt">…</span></button></div>
+  <div class="lb"><button id="bLog" aria-expanded="false">📜 Deník <small id="nLog"></small> <span id="aLog">▲</span></button><button id="bCc" aria-label="Moje sloučeniny ze všech">⚗️ <b id="cc">0</b> / <span id="ct"></span></button><button id="bWc" aria-label="Moje slova ze všech, která jdou složit">🔤 <b id="wc">0</b> / <span id="wt">…</span></button></div>
   <ol id="logL" hidden></ol>
 </div></div>
 </div>
@@ -230,11 +246,11 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px so
 </style>
 <div class="ov" id="ov" hidden></div>
 
-<script src="data.js?v=202612211436"></script>
-<script src="data2.js?v=202612211436"></script>
-<script src="logic.js?v=202612211436"></script>
-<script src="kostky.js?v=202612211436"></script>
-<script src="prohlidka.js?v=202612211436"></script>
-<script src="app.js?v=202612211436"></script>
+<script src="data.js?v=202612211459"></script>
+<script src="data2.js?v=202612211459"></script>
+<script src="logic.js?v=202612211459"></script>
+<script src="kostky.js?v=202612211459"></script>
+<script src="prohlidka.js?v=202612211459"></script>
+<script src="app.js?v=202612211459"></script>
 </body>
 </html>
